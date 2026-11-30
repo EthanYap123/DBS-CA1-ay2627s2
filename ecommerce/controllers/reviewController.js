@@ -1,19 +1,7 @@
 const reviewModel = require("../models/reviewModel");
+const { sendDbError } = require("../utils/dbErrors");
 
-// All validation happens in the database procedures. This turns their errors into a response:
-// - P0001: a RAISE EXCEPTION from a procedure, so its message is shown to the user as is
-// - 22P02 / 22003: the value cannot be read as a number at all (eg "abc"), or an id is not a
-//   whole number or is too large, so PostgreSQL rejects it before the procedure can check it
-const sendError = (res, err) => {
-  if (err.code === "P0001") {
-    return res.status(400).json({ success: false, message: err.message });
-  }
-  if (err.code === "22P02" || err.code === "22003") {
-    return res.status(400).json({ success: false, message: "The id and rating must be whole numbers." });
-  }
-  console.error(err);
-  return res.status(500).json({ success: false, message: "Server error." });
-};
+const sendError = (res, err) => sendDbError(res, err, "The id and rating must be whole numbers.");
 
 // The member id always comes from the login token (req.user), never from the request body,
 // so a member can only act as themselves.

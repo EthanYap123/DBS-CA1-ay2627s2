@@ -1,4 +1,5 @@
 const { query } = require("../config/database");
+const commentModel = require("./commentModel");
 
 const getAllProducts = async () => {
   const result = await query("SELECT * FROM public.product ORDER BY id");
@@ -21,6 +22,10 @@ const getProductWithReviews = async (id) => {
      ORDER BY r.updated_at DESC`,
     [id]
   );
+  // Each review gets its comments from get_comments, in thread order with their depth
+  for (const review of reviews.rows) {
+    review.comments = await commentModel.getComments(review.id);
+  }
   return { product: product.rows[0], reviews: reviews.rows };
 };
 
