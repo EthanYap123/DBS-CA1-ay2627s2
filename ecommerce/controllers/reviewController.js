@@ -41,7 +41,8 @@ const deleteReview = async (req, res) => {
     await reviewModel.deleteReview(req.user.id, reviewId);
     res.json({ success: true, message: "Review deleted." });
   } catch (err) {
-    sendError(res, err);
+    // The delete page has no rating, so its message only mentions the id
+    sendDbError(res, err, "The review id must be a whole number.");
   }
 };
 
